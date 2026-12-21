@@ -23,7 +23,7 @@ dialog::backdrop{background:rgba(14,3,2,.65);backdrop-filter:blur(4px);-webkit-b
 dialog,dialog::backdrop{transition:opacity .45s ease}
 dialog.fade,dialog.fade::backdrop{opacity:0}
 dialog img,dialog video{display:block;width:min(100vw,1040px,142dvh);height:auto}
-dialog button{position:absolute;bottom:max(5%,env(safe-area-inset-bottom));color:#fff4db;background:#190700aa;border:1px solid #ffedc975;padding:11px 23px;border-radius:30px;font-size:14px;cursor:pointer}
+dialog{cursor:pointer;touch-action:manipulation}dialog video,dialog img{pointer-events:none}
 body:has(dialog[open]){overflow:hidden}
 @media(prefers-reduced-motion:reduce){dialog,dialog::backdrop{transition:none}#replay{position:absolute;top:0;height:36cqw}}
 </style>
@@ -34,35 +34,35 @@ body:has(dialog[open]){overflow:hidden}
 <a class="art site" href="https://www.ju-jum33.com/" target="_blank" rel="noopener noreferrer" aria-label="주점 사이트 바로가기"></a>
 <a class="art tg" href="https://t.me/Wnwja11" target="_blank" rel="noopener noreferrer" aria-label="주점 공식 텔레그램 바로가기"></a>
 <p>접속 후 텔레그램으로 연락주세요.</p></section></main>
-<dialog aria-label="주점 입장 애니메이션"><div id="film"></div><button autofocus>건너뛰기　→</button></dialog>
+<dialog aria-label="주점 입장 애니메이션. 화면을 누르거나 Enter 키로 입장하세요."><div id="film"></div></dialog>
 <script>
 (()=>{
-const d=document.querySelector('dialog'),film=document.querySelector('#film'),key='jujum-landing-intro',logo=document.querySelector('#replay');
-let timeout,seen=false;
+const d=document.querySelector('dialog'),film=document.querySelector('#film'),key='jujum-loop-entered',logo=document.querySelector('#replay');
+let seen=false;
 function finish(){
  if(!d.open||d.classList.contains('fade'))return;
- clearTimeout(timeout);d.classList.add('fade');
+ try{sessionStorage.setItem(key,'1')}catch{}
+ d.classList.add('fade');
  setTimeout(()=>{d.close();film.replaceChildren();d.classList.remove('fade')},470);
 }
 function start(){
  if(d.open)return;
  d.showModal();
- try{sessionStorage.setItem(key,'1')}catch{}
- timeout=setTimeout(finish,11000);
+
  function fallback(){
  if(!d.open||d.classList.contains('fade'))return;
  const img=new Image();img.alt='맥주 거품과 함께 나타나는 주점 로고';
- img.onload=()=>{if(d.open&&film.contains(img)){clearTimeout(timeout);timeout=setTimeout(finish,5050)}};
- img.onerror=finish;film.replaceChildren(img);img.src='./intro.webp';
+ img.onerror=()=>{film.textContent='화면을 눌러 입장하세요'};film.replaceChildren(img);img.src='./intro-loop.webp';
  }
  const v=document.createElement('video');
  if(!v.canPlayType('video/webm; codecs="vp9"')||/Apple/.test(navigator.vendor))return fallback();
- v.muted=true;v.playsInline=true;v.autoplay=true;v.onended=finish;
+ v.muted=true;v.playsInline=true;v.autoplay=true;v.loop=true;v.disablePictureInPicture=true;v.disableRemotePlayback=true;
  v.setAttribute('aria-label','맥주 거품과 함께 나타나는 주점 로고');
  film.replaceChildren(v);v.src='./intro.webm';
  v.play().catch(()=>{if(film.contains(v))fallback()});
 }
-logo.onclick=start;d.onclick=finish;d.oncancel=e=>{e.preventDefault();finish()};
+logo.onclick=start;d.onclick=finish;d.oncancel=e=>e.preventDefault();
+d.onkeydown=e=>{if(!e.repeat&&(e.key==='Enter'||e.key===' ')){e.preventDefault();finish()}};
 try{seen=sessionStorage.getItem(key)==='1'}catch{}
 if(!seen&&!matchMedia('(prefers-reduced-motion: reduce)').matches)start();
 })();
