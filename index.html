@@ -63,6 +63,13 @@ body:has(dialog[open]){overflow:hidden}
   html,body,body::before,body::after {cursor:var(--blossom),auto}
   a.art,#replay,dialog,dialog::backdrop {cursor:var(--blossom),pointer}
 }
+/* Feather the outer edges while keeping the lower lettering clear. */
+#film {
+  --edge:radial-gradient(ellipse 50% 50% at 50% 50%,#000 55%,rgba(0,0,0,.98) 64%,rgba(0,0,0,.88) 73%,rgba(0,0,0,.56) 82%,rgba(0,0,0,.16) 92%,transparent 100%);
+  -webkit-mask-image:var(--edge);
+  mask-image:var(--edge);
+}
+#film video,#film img{aspect-ratio:16/9;display:block}
 </style>
 <body>
 <main>
@@ -81,7 +88,7 @@ body:has(dialog[open]){overflow:hidden}
 <dialog aria-label="주점 입장 애니메이션. 화면을 누르거나 Enter 키로 입장하세요."><div id="film"></div></dialog>
 <script>
 (()=>{
-const d=document.querySelector('dialog'),film=document.querySelector('#film'),key='jujum-loop-entered',logo=document.querySelector('#replay');
+const d=document.querySelector('dialog'),film=document.querySelector('#film'),key='jujum-space-entered',logo=document.querySelector('#replay');
 let seen=false;
 const brand=logo.querySelector('video');
 if(matchMedia('(prefers-reduced-motion: reduce)').matches){brand.autoplay=false;brand.pause()}
@@ -98,13 +105,12 @@ function start(){
  function fallback(){
  if(!d.open||d.classList.contains('fade'))return;
  const img=new Image();img.alt='맥주 거품과 함께 나타나는 주점 로고';
- img.onerror=()=>{film.textContent='화면을 눌러 입장하세요'};film.replaceChildren(img);img.src='./intro-loop.webp';
+ img.onerror=()=>{film.textContent='화면을 눌러 입장하세요'};film.replaceChildren(img);img.src='./space-end.webp';
  }
  const v=document.createElement('video');
- if(!v.canPlayType('video/webm; codecs="vp9"')||/Apple/.test(navigator.vendor))return fallback();
  v.muted=true;v.playsInline=true;v.autoplay=true;v.loop=true;v.disablePictureInPicture=true;v.disableRemotePlayback=true;
  v.setAttribute('aria-label','맥주 거품과 함께 나타나는 주점 로고');
- film.replaceChildren(v);v.src='./intro.webm';
+ film.replaceChildren(v);v.src='./space.mp4';
  v.play().catch(()=>{if(film.contains(v))fallback()});
 }
 logo.onclick=start;d.onclick=finish;d.oncancel=e=>e.preventDefault();
